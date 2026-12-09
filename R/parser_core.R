@@ -462,8 +462,10 @@ order_pedigree <- function(ped_df) {
 }
 
 
-############### 7) Public builder: Line × Pedigree -> expanded ID,P1,P2 table ............
 
+
+############### 7) Public builder: Line × Pedigree -> expanded ID,P1,P2 table ............
+#' @export
 build_id_p1_p2 <- function(lines_df,
                            id_col = "Line",
                            ped_col = "Pedigree",
@@ -529,7 +531,7 @@ build_id_p1_p2 <- function(lines_df,
 
 ########## 8) Convenience: write to CSV from a file ...............................
 
-
+#' @export
 write_id_p1_p2_csv <- function(infile,
                                outfile = "ID_P1_P2.csv",
                                id_col = "Line",
