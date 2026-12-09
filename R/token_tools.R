@@ -66,7 +66,7 @@ build_token_report <- function(df,
     idx <- which(grepl(tok, df[[pedigree_col]], fixed = TRUE))
     ex <- unique(df[[line_col]][idx])
     ex <- ex[!is.na(ex)]
-    paste(head(ex, max_example_lines), collapse = "; ")
+    paste(utils::head(ex, max_example_lines), collapse = "; ")
   }, character(1))
 
   data.frame(token = token_list,
@@ -79,7 +79,7 @@ write_token_report <- function(df,
                                out_csv = "legacy_slash_tokens_report.csv",
                                ...) {
   rep <- build_token_report(df, ...)
-  write.csv(rep, out_csv, row.names = FALSE, quote = TRUE)
+  utils::write.csv(rep, out_csv, row.names = FALSE, quote = TRUE)
   rep
 }
 

@@ -12,7 +12,7 @@ run_pedigree_pipeline <- function(infile,
                                   keep_internal = TRUE) {
   nstar_mode <- match.arg(nstar_mode)
 
-  df <- read.csv(infile, check.names = FALSE)
+  df <- utils::read.csv(infile, check.names = FALSE)
   token_report <- write_token_report(
     df,
     out_csv = out_token_csv,
@@ -31,7 +31,7 @@ run_pedigree_pipeline <- function(infile,
     keep_internal = keep_internal
   )
 
-  write.csv(ped_table, out_ped_csv, row.names = FALSE, quote = FALSE)
+  utils::write.csv(ped_table, out_ped_csv, row.names = FALSE, quote = FALSE)
 
   list(token_report = token_report, ped_table = ped_table)
 }

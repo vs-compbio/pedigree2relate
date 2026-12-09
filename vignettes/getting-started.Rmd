@@ -1,0 +1,94 @@
+---
+title: "Getting started with pedigree2relate"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with pedigree2relate}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+## Parse a two-line pedigree
+
+The default input has a `Line` column with one ID per line and a `Pedigree`
+column with the corresponding cross. In this example, `Line1` is a cross
+between Stephens and Madsen. Its ID is then used as the first parent of
+`Line2`.
+
+```{r parse-lines}
+library(pedigree2relate)
+
+lines <- data.frame(
+  Line = c("Line1", "Line2"),
+  Pedigree = c("Stephens/Madsen", "Line1/Tubbs")
+)
+
+parents <- build_id_p1_p2(lines)
+parents[parents$ID %in% lines$Line, ]
+```
+
+The full output has one row per ID and two parent columns, `P1` and `P2`.
+A `0` in a parent column denotes an unspecified parent. Leave
+`keep_internal = TRUE` when downstream analysis needs the rows for
+intermediate crosses. If your input headers differ, supply their names through
+`id_col` and `ped_col`.
+
+## Write the parent table to CSV
+
+This example keeps its input and output in a temporary directory. With your
+own data, pass the path to your input CSV and the desired output path.
+
+```{r write-parent-table}
+example_dir <- tempfile("pedigree2relate-")
+dir.create(example_dir)
+
+input_csv <- file.path(example_dir, "example_pedigrees.csv")
+parent_csv <- file.path(example_dir, "parents.csv")
+utils::write.csv(lines, input_csv, row.names = FALSE)
+
+write_id_p1_p2_csv(input_csv, outfile = parent_csv)
+utils::read.csv(parent_csv)
+```
+
+## Review legacy slash tokens
+
+Some older records use a slash-delimited code as a single parent identifier.
+The pipeline reports candidate tokens based on their spelling. Use your
+crossing records to decide which ones represent a single ID.
+
+Here the example assumes the records identify `CER/YMH/HYS` as a single
+parent code. Pass that exact token in `tokens_to_atomize` so it is represented
+as `CER_YMH_HYS` in the parent table.
+
+```{r pipeline}
+legacy_lines <- rbind(
+  lines,
+  data.frame(Line = "Line3", Pedigree = "CER/YMH/HYS / Stephens")
+)
+legacy_csv <- file.path(example_dir, "example_legacy.csv")
+utils::write.csv(legacy_lines, legacy_csv, row.names = FALSE)
+
+result <- run_pedigree_pipeline(
+  infile = legacy_csv,
+  out_ped_csv = file.path(example_dir, "parents_reviewed.csv"),
+  out_token_csv = file.path(example_dir, "slash_tokens.csv"),
+  tokens_to_atomize = "CER/YMH/HYS"
+)
+
+result$token_report
+result$ped_table[result$ped_table$ID == "Line3", ]
+```
+
+The token report reflects the original strings. The parent table reflects
+the selected replacements. When first reviewing a new dataset, leave
+`tokens_to_atomize` empty so you can inspect the report before choosing tokens.
+
+## Match the backcross count to your records
+
+For a token written as `3*Weatherford`, `nstar_mode = "use_count"` treats the
+number as three uses of the recurrent parent, including the initial cross.
+That gives two backcrosses. With `nstar_mode = "bc_times"` the number counts
+three backcrosses after the initial cross.
+
+To see the supported arguments in R, open `?build_id_p1_p2`,
+`?write_id_p1_p2_csv`, or `?run_pedigree_pipeline`.
+

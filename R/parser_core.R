@@ -381,7 +381,7 @@ parse_pedigree <- function(st, s,
     maxn <- max(cn$value)
 
     # Pick last occurrence of the maximum n (stable for weird strings with repeats)
-    pick <- tail(which(cn$value == maxn), 1L)
+    pick <- utils::tail(which(cn$value == maxn), 1L)
     spl <- split_at_span(s, cn$start[pick], cn$end[pick])
 
     # Per curator: left is P1 (female), right is P2 (male) at this cross step.
@@ -454,7 +454,7 @@ order_pedigree <- function(ped_df) {
 
   if (nrow(remaining) > 0) {
     stop("Could not topologically order pedigree (cycle or unresolved references). Remaining IDs: ",
-         paste(head(remaining$ID, 25), collapse=", "),
+         paste(utils::head(remaining$ID, 25), collapse=", "),
          if (nrow(remaining) > 25) " ..." else "")
   }
 
@@ -540,12 +540,12 @@ write_id_p1_p2_csv <- function(infile,
                                strip_trailing_punct = TRUE,
                                keep_internal = TRUE) {
   nstar_mode <- match.arg(nstar_mode)
-  df <- read.csv(infile, check.names = FALSE)
+  df <- utils::read.csv(infile, check.names = FALSE)
   ped <- build_id_p1_p2(df, id_col = id_col, ped_col = ped_col,
                        nstar_mode = nstar_mode,
                        strip_trailing_punct = strip_trailing_punct,
                        keep_internal = keep_internal)
-  write.csv(ped, outfile, row.names = FALSE, quote = FALSE)
+  utils::write.csv(ped, outfile, row.names = FALSE, quote = FALSE)
   invisible(ped)
 }
 
