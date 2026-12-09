@@ -4,9 +4,11 @@ Title: The package parses full wheat-pedigrees to an additive relatiosnhip matri
 Version: 0.0.0.9000
 Authors@R: 
     c(person("Vishal", "Singh",
-              email ="singhvis@oregonstate.edu" 
+              email ="singhvis@oregonstate.edu" ,
+              role = c("aut", "cre")), 
       person("Margaret", "Krause",
-              email ="margaret.krause@oregonstate.edu")
+              email ="margaret.krause@oregonstate.edu",
+              rol = "aut"))
 Description: The package takes full pedigre strings of set of lines as an input and 
               generates a three column pedigree (line, parent1, parent2) as an output.
               This output is manually curated and the cuated file actsasan input and used to 

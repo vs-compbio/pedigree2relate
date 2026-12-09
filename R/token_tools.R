@@ -82,8 +82,8 @@ write_token_report <- function(df,
   write.csv(rep, out_csv, row.names = FALSE, quote = TRUE)
   rep
 }
-r
-# ---------- atomization ----------
+
+#  atomization........................................................
 # for selected tokens, replace internal "/" with "_".
 # Example: "CER/YMH/HYS" -> "CER_YMH_HYS"
 
